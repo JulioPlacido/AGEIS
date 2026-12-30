@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A.E.G.I.S. V2 | Terminal Classificado</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="scanline"></div>
+
+  <!-- LOGIN -->
+  <div id="login-screen" class="login-overlay">
+    <div class="login-box">
+      <div class="badge">ACESSO RESTRITO // NÍVEL 5</div>
+      <h1>A.E.G.I.S.</h1>
+      <p class="subtitle">Agência Especial de Inteligência e Segurança — V2</p>
+      <div class="terminal-info">
+        <p>> Tunelamento criptografado: ATIVO</p>
+        <p>> Aguardando credencial de operador...</p>
+      </div>
+      <form id="login-form">
+        <label for="access-code">CÓDIGO DE ACESSO GERAL</label>
+        <input type="password" id="access-code" placeholder="Digite a senha (dica: 2026)" autocomplete="off" required />
+        <button type="submit">AUTENTICAR</button>
+        <p id="login-error" class="error-msg"></p>
+      </form>
+      <p class="fiction-notice">*Simulação fictícia para entretenimento/RPG.</p>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot-live"></span>
+        <div>
+          <strong>A.E.G.I.S.</strong>
+          <small>BANCO DE DADOS CENTRAL // V2</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <input type="search" id="global-search" class="search-input" placeholder="Buscar ID, nome ou codinome..." />
+        <button id="btn-audit" class="btn-outline">LOG (0)</button>
+        <button id="btn-sound" class="btn-outline" title="Som de teclado">SOM: ON</button>
+        <button id="btn-logout" class="btn-outline">SAIR</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="breadcrumb">
+        <button id="btn-home" class="crumb-btn">RAIZ / DIRETÓRIOS</button>
+        <span id="crumb-current"></span>
+      </div>
+
+      <!-- PASTAS -->
+      <section id="folders-view">
+        <div class="section-header">
+          <h2>DIRETÓRIOS CLASSIFICADOS</h2>
+          <p>Clique em uma pasta para abrir. Pastas protegidas exigem senha e registram tentativas.</p>
+        </div>
+        <div id="folders-grid" class="folders-grid"></div>
+      </section>
+
+      <!-- PESSOAS -->
+      <section id="files-view" class="hidden">
+        <div class="section-header">
+          <h2 id="active-folder-title">PASTA</h2>
+          <p id="active-folder-desc"></p>
+        </div>
+        <div id="people-grid" class="people-grid"></div>
+      </section>
+
+      <!-- RESULTADOS DE BUSCA -->
+      <section id="search-view" class="hidden">
+        <div class="section-header">
+          <h2>RESULTADOS DA BUSCA</h2>
+          <p id="search-count"></p>
+        </div>
+        <div id="search-grid" class="people-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL SENHA -->
+  <div id="password-modal" class="modal hidden">
+    <div class="modal-box">
+      <div class="badge warning">ARQUIVO PROTEGIDO</div>
+      <h3 id="modal-folder-name">Desbloquear Pasta</h3>
+      <p id="modal-folder-hint" class="hint-text"></p>
+      <form id="folder-password-form">
+        <input type="password" id="folder-password-input" placeholder="Senha da pasta" autocomplete="off" required />
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-modal" class="btn-outline">CANCELAR</button>
+          <button type="submit">DESBLOQUEAR</button>
+        </div>
+        <p id="folder-error" class="error-msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL LOG DE AUDITORIA -->
+  <div id="audit-modal" class="modal hidden">
+    <div class="modal-box wide">
+      <div class="badge">AUDITORIA LOCAL</div>
+      <h3>Registro de Atividade da Sessão</h3>
+      <ul id="audit-list" class="audit-list"></ul>
+      <div class="modal-actions">
+        <button type="button" id="btn-clear-audit" class="btn-outline">LIMPAR</button>
+        <button type="button" id="btn-close-audit">FECHAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DOSSIÊ -->
+  <div id="dossier-modal" class="modal hidden">
+    <div class="dossier-box">
+      <div class="dossier-toolbar">
+        <button id="btn-redact" class="btn-outline">TARJAR DADOS: OFF</button>
+        <button id="btn-ping" class="btn-outline">SIMULAR PING GPS</button>
+        <button id="btn-print" class="btn-outline">IMPRIMIR FICHA</button>
+        <button id="btn-close-dossier" class="close-x" title="Fechar">✕</button>
+      </div>
+
+      <div class="dossier-header">
+        <div>
+          <span class="badge" id="dos-clearance">NÍVEL ALPHA</span>
+          <h2 id="dos-name">Nome</h2>
+          <p id="dos-code" class="mono">ID: #000</p>
+        </div>
+        <div class="status-stamp" id="dos-status">STATUS</div>
+      </div>
+
+      <div class="dossier-body">
+        <div class="photos-panel">
+          <div class="mugshot-card">
+            <img id="dos-photo-front" src="" alt="Frente" />
+            <span>REGISTRO FRONTAL // CAM-01</span>
+          </div>
+          <div class="mugshot-card">
+            <img id="dos-photo-side" class="side-profile" src="" alt="Perfil" />
+            <span>REGISTRO LATERAL // CAM-02</span>
+          </div>
+          <div class="radar-box">
+            <div class="radar-sweep"></div>
+            <div class="radar-meta">
+              <strong id="dos-coords">LAT 0.0000 / LNG 0.0000</strong>
+              <span id="dos-ping-status">Aguardando ping...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-panel">
+          <div class="info-grid">
+            <div class="info-item"><label>CODINOME</label><strong id="dos-alias">-</strong></div>
+            <div class="info-item"><label>NASCIMENTO</label><strong id="dos-dob">-</strong></div>
+            <div class="info-item"><label>NACIONALIDADE</label><strong id="dos-nationality">-</strong></div>
+            <div class="info-item"><label>ENDEREÇO / ÚLTIMO SINAL</label><strong id="dos-address" class="redactable">-</strong></div>
+            <div class="info-item"><label>BIOMETRIA</label><strong id="dos-physical">-</strong></div>
+            <div class="info-item"><label>AMEAÇA</label><strong id="dos-threat">-</strong></div>
+          </div>
+
+          <div class="info-block">
+            <label>HISTÓRICO DE CAMPO</label>
+            <p id="dos-bio" class="redactable">-</p>
+          </div>
+
+          <div class="info-block">
+            <label>OCORRÊNCIAS E PINGS</label>
+            <ul id="dos-records"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A.E.G.I.S. | Painel Admin</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="scanline"></div>
+
+  <!-- LOGIN ADMIN -->
+  <div id="admin-login" class="login-overlay">
+    <div class="login-box">
+      <div class="badge warning">SUPERVISÃO // PAINEL ADMIN</div>
+      <h1>ADMIN</h1>
+      <p class="subtitle">Controle de Pastas, Senhas e Dossiês — A.E.G.I.S.</p>
+      <form id="admin-login-form">
+        <label for="admin-pass">SENHA DE SUPERVISOR</label>
+        <input type="password" id="admin-pass" placeholder="Digite ADMIN-2026" required />
+        <button type="submit">ENTRAR NO PAINEL</button>
+        <p id="admin-login-error" class="error-msg"></p>
+      </form>
+      <p class="fiction-notice"><a href="index.html" class="link-accent">← Voltar ao Terminal</a></p>
+    </div>
+  </div>
+
+  <!-- PAINEL -->
+  <div id="admin-app" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot-live"></span>
+        <div>
+          <strong>A.E.G.I.S. ADMIN</strong>
+          <small>GERENCIADOR DE ARQUIVOS E CAPTURA</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a href="index.html" class="btn-outline btn-link">ABRIR TERMINAL</a>
+        <button id="btn-export-json" class="btn-outline">EXPORTAR JSON</button>
+        <label class="btn-outline btn-link" style="margin:0;cursor:pointer;">
+          IMPORTAR JSON <input type="file" id="import-json-input" accept="application/json" hidden />
+        </label>
+        <button id="btn-reset-data" class="btn-outline">RESETAR</button>
+      </div>
+    </header>
+
+    <main class="container admin-grid">
+      <!-- COLUNA 1: PASTAS -->
+      <section class="panel-card">
+        <h2>1. PASTAS & SENHAS</h2>
+        <form id="folder-form" class="stack-form">
+          <input type="hidden" id="folder-edit-id" />
+          <label>NOME DA PASTA</label>
+          <input type="text" id="folder-name" placeholder="Ex: OPERAÇÃO DELTA" required />
+
+          <label>DESCRIÇÃO</label>
+          <input type="text" id="folder-desc" placeholder="Ex: Alvos de alta prioridade" required />
+
+          <div class="two-cols">
+            <div>
+              <label>SENHA (VAZIO = ABERTA)</label>
+              <input type="text" id="folder-pass" placeholder="Ex: DELTA99" />
+            </div>
+            <div>
+              <label>DICA DA SENHA</label>
+              <input type="text" id="folder-hint" placeholder="Ex: Código da operação" />
+            </div>
+          </div>
+
+          <label>COORDENADAS BASE</label>
+          <input type="text" id="folder-coords" placeholder="LAT -8.7120 / LNG -35.8290" />
+
+          <div class="row-actions">
+            <button type="submit">SALVAR PASTA</button>
+            <button type="button" id="btn-clear-folder" class="btn-outline">LIMPAR</button>
+          </div>
+        </form>
+
+        <div id="admin-folders-list" class="admin-list"></div>
+      </section>
+
+      <!-- COLUNA 2: CAPTURA & FICHA AUTOMÁTICA -->
+      <section class="panel-card">
+        <h2>2. CÂMERA & GERADOR DE FICHA</h2>
+
+        <div class="camera-box">
+          <video id="camera-video" autoplay playsinline muted class="hidden"></video>
+          <canvas id="camera-canvas" class="hidden"></canvas>
+          <div id="camera-placeholder" class="camera-empty">Câmera desligada — clique em Ligar Câmera</div>
+        </div>
+
+        <div class="row-actions wrap">
+          <button type="button" id="btn-cam-start" class="btn-outline">LIGAR CÂMERA</button>
+          <button type="button" id="btn-snap-front">CAPTURAR FRENTE</button>
+          <button type="button" id="btn-snap-side" class="btn-outline">CAPTURAR PERFIL</button>
+          <button type="button" id="btn-cam-stop" class="btn-outline">DESLIGAR</button>
+        </div>
+
+        <div class="preview-pair">
+          <div class="mugshot-card">
+            <img id="preview-front" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80" alt="Preview frente" />
+            <span>FRENTE</span>
+            <input type="file" id="upload-front" accept="image/*" />
+          </div>
+          <div class="mugshot-card">
+            <img id="preview-side" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&q=80" alt="Preview perfil" />
+            <span>PERFIL / LADO</span>
+            <input type="file" id="upload-side" accept="image/*" />
+          </div>
+        </div>
+
+        <div class="gen-bar">
+          <input type="text" id="quick-name" placeholder="Nome para gerar ficha na hora (opcional)" />
+          <button type="button" id="btn-generate-dossier">GERAR FICHA COMPLETA</button>
+        </div>
+
+        <form id="person-form" class="stack-form">
+          <input type="hidden" id="person-edit-index" />
+          <label>PASTA DE DESTINO</label>
+          <select id="person-folder-select" required></select>
+
+          <div class="two-cols">
+            <div>
+              <label>ID / CÓDIGO</label>
+              <input type="text" id="p-id" placeholder="AE-771" required />
+            </div>
+            <div>
+              <label>CODINOME</label>
+              <input type="text" id="p-alias" placeholder="VIPER" required />
+            </div>
+          </div>
+
+          <div class="two-cols">
+            <div>
+              <label>NOME COMPLETO</label>
+              <input type="text" id="p-name" required />
+            </div>
+            <div>
+              <label>STATUS</label>
+              <input type="text" id="p-status" placeholder="PROCURADO" required />
+            </div>
+          </div>
+
+          <div class="two-cols">
+            <div>
+              <label>NASCIMENTO</label>
+              <input type="text" id="p-dob" placeholder="12/04/1991 (35 anos)" />
+            </div>
+            <div>
+              <label>NACIONALIDADE</label>
+              <input type="text" id="p-nationality" value="Brasileira" />
+            </div>
+          </div>
+
+          <label>ENDEREÇO / ÚLTIMO SINAL</label>
+          <input type="text" id="p-address" />
+
+          <div class="two-cols">
+            <div>
+              <label>BIOMETRIA</label>
+              <input type="text" id="p-physical" placeholder="1,78 m | 78 kg" />
+            </div>
+            <div>
+              <label>AMEAÇA</label>
+              <input type="text" id="p-threat" placeholder="ALTA" />
+            </div>
+          </div>
+
+          <label>HISTÓRICO DE CAMPO</label>
+          <textarea id="p-bio" rows="3"></textarea>
+
+          <label>OCORRÊNCIAS (1 por linha)</label>
+          <textarea id="p-records" rows="3"></textarea>
+
+          <div class="row-actions">
+            <button type="submit">SALVAR FICHA</button>
+            <button type="button" id="btn-clear-person" class="btn-outline">NOVA FICHA</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
